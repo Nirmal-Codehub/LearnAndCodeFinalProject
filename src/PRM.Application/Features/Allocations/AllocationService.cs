@@ -153,6 +153,6 @@ public class AllocationService : IAllocationService
     }
 
     private static AllocationSummary ToSummary(Allocation a) =>
-        new(a.Id, a.Employee?.FullName ?? "—", a.Project?.Name ?? "—",
+        new(a.Id, a.ProjectId, a.Employee?.FullName ?? "—", a.Project?.Name ?? "—",
             a.UtilisationPercent, a.FromDate, a.ToDate);
 }

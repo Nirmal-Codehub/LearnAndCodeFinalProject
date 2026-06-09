@@ -23,6 +23,16 @@ public class EmployeesController : ControllerBase
 
     // --- Employee endpoints ---
 
+    [HttpGet("me")]
+    public async Task<IActionResult> GetMe()
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var employee = await _employeeService.GetByUserIdAsync(userId);
+        if (employee == null)
+            return NotFound(new { error = "No employee profile found for your account." });
+        return Ok(employee);
+    }
+
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] string? status, [FromQuery] string? department)
     {

@@ -20,7 +20,7 @@ public class ManagerMenuScreen : BaseScreen
             Console.WriteLine("2. Resource Dashboard");
             Console.WriteLine("3. Allocate Resource");
             Console.WriteLine("4. My Projects");
-            Console.WriteLine("5. Timesheets           (coming in Phase 6)");
+            Console.WriteLine("5. Team Timesheets");
             Console.WriteLine("6. AI Assistant         (coming in Phase 8)");
             Console.WriteLine("7. Logout");
             Console.WriteLine();
@@ -46,7 +46,10 @@ public class ManagerMenuScreen : BaseScreen
                     ApiClient.ClearAuthToken();
                     SessionManager.Clear();
                     return;
-                case "5" or "6":
+                case "5":
+                    await new TeamTimesheetsScreen().ShowAsync();
+                    break;
+                case "6":
                     ConsoleHelper.WriteWarning("This feature is not implemented yet. It will be added in an upcoming phase.");
                     Wait();
                     break;

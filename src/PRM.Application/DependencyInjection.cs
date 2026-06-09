@@ -4,6 +4,7 @@ using PRM.Application.Features.Allocations;
 using PRM.Application.Features.Auth;
 using PRM.Application.Features.Employees;
 using PRM.Application.Features.Projects;
+using PRM.Application.Features.Timesheets;
 using PRM.Application.Features.Users;
 
 namespace PRM.Application;
@@ -19,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IMilestoneService, MilestoneService>();
         services.AddScoped<IAllocationService, AllocationService>();
+        services.AddScoped<ITimesheetService, TimesheetService>();
         return services;
     }
 }

@@ -28,6 +28,7 @@ public record AllocationResult(
 
 public record AllocationSummary(
     int AllocationId,
+    int ProjectId,
     string EmployeeName,
     string ProjectName,
     int Percent,

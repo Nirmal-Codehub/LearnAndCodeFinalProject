@@ -11,6 +11,7 @@ public interface IEmployeeService
     Task UpdateEmployeeAsync(int id, UpdateEmployeeRequest request);
     Task DeactivateEmployeeAsync(int id);
     Task AssignManagerAsync(int employeeId, int managerUserId);
+    Task<EmployeeSummary?> GetByUserIdAsync(int userId);
 }
 
 public record CreateEmployeeRequest(int UserId, string Department);

@@ -94,6 +94,18 @@ public class EmployeeService : IEmployeeService
             ));
     }
 
+    public async Task<EmployeeSummary?> GetByUserIdAsync(int userId)
+    {
+        var employee = await _employeeRepository.GetByUserIdAsync(userId);
+        if (employee == null) return null;
+
+        var activeAllocs = await _allocationRepository.GetAllActiveAsync();
+        var util = activeAllocs.Where(a => a.EmployeeId == employee.Id).Sum(a => a.UtilisationPercent);
+
+        return new EmployeeSummary(employee.Id, employee.FullName, employee.Department,
+            employee.Status.ToString(), employee.ManagerId, null, util);
+    }
+
     private async Task<Dictionary<int, decimal>> BuildUtilisationMapAsync()
     {
         var activeAllocs = await _allocationRepository.GetAllActiveAsync();
