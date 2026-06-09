@@ -11,15 +11,18 @@ public class EmployeeService : IEmployeeService
 {
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IAllocationRepository _allocationRepository;
     private readonly IDateTimeProvider _dateTimeProvider;
 
     public EmployeeService(
         IEmployeeRepository employeeRepository,
         IUserRepository userRepository,
+        IAllocationRepository allocationRepository,
         IDateTimeProvider dateTimeProvider)
     {
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
+        _allocationRepository = allocationRepository;
         _dateTimeProvider = dateTimeProvider;
     }
 
@@ -58,6 +61,7 @@ public class EmployeeService : IEmployeeService
         EmployeeStatus? status = null, string? department = null)
     {
         var employees = await _employeeRepository.GetFilteredAsync(status, department, managerId: null);
+        var utilisationMap = await BuildUtilisationMapAsync();
 
         return employees
             .OrderBy(e => e.FullName)
@@ -68,13 +72,14 @@ public class EmployeeService : IEmployeeService
                 e.Status.ToString(),
                 e.ManagerId,
                 e.Manager?.FullName,
-                0  // Utilisation is calculated properly in Phase 5 (allocations)
+                utilisationMap.GetValueOrDefault(e.Id, 0)
             ));
     }
 
     public async Task<IEnumerable<EmployeeSummary>> GetTeamByManagerIdAsync(int managerId)
     {
         var employees = await _employeeRepository.GetByManagerIdAsync(managerId);
+        var utilisationMap = await BuildUtilisationMapAsync();
 
         return employees
             .OrderBy(e => e.FullName)
@@ -85,8 +90,16 @@ public class EmployeeService : IEmployeeService
                 e.Status.ToString(),
                 e.ManagerId,
                 e.Manager?.FullName,
-                0
+                utilisationMap.GetValueOrDefault(e.Id, 0)
             ));
+    }
+
+    private async Task<Dictionary<int, decimal>> BuildUtilisationMapAsync()
+    {
+        var activeAllocs = await _allocationRepository.GetAllActiveAsync();
+        return activeAllocs
+            .GroupBy(a => a.EmployeeId)
+            .ToDictionary(g => g.Key, g => (decimal)g.Sum(a => a.UtilisationPercent));
     }
 
     public async Task<EmployeeDetail> GetEmployeeDetailAsync(int id)

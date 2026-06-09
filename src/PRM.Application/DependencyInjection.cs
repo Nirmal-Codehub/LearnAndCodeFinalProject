@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PRM.Application.Common.Interfaces.Services;
+using PRM.Application.Features.Allocations;
 using PRM.Application.Features.Auth;
 using PRM.Application.Features.Employees;
 using PRM.Application.Features.Projects;
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<ISkillService, SkillService>();
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IMilestoneService, MilestoneService>();
+        services.AddScoped<IAllocationService, AllocationService>();
         return services;
     }
 }

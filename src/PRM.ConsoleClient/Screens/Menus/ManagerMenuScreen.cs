@@ -1,5 +1,6 @@
 using PRM.ConsoleClient.Infrastructure;
 using PRM.ConsoleClient.Models;
+using PRM.ConsoleClient.Screens.Admin.Allocations;
 using PRM.ConsoleClient.Screens.Manager;
 
 namespace PRM.ConsoleClient.Screens.Menus;
@@ -16,8 +17,8 @@ public class ManagerMenuScreen : BaseScreen
                 $"{DateTime.Now:dd-MM-yyyy  HH:mm}");
 
             Console.WriteLine("1. View My Team");
-            Console.WriteLine("2. Resource Dashboard   (coming in Phase 5)");
-            Console.WriteLine("3. Allocate Resource    (coming in Phase 5)");
+            Console.WriteLine("2. Resource Dashboard");
+            Console.WriteLine("3. Allocate Resource");
             Console.WriteLine("4. My Projects");
             Console.WriteLine("5. Timesheets           (coming in Phase 6)");
             Console.WriteLine("6. AI Assistant         (coming in Phase 8)");
@@ -32,6 +33,12 @@ public class ManagerMenuScreen : BaseScreen
                 case "1":
                     await ShowMyTeamAsync();
                     break;
+                case "2":
+                    await new ResourceDashboardScreen().ShowAsync();
+                    break;
+                case "3":
+                    await new AllocateEmployeeScreen().ShowAsync();
+                    break;
                 case "4":
                     await new MyProjectsScreen().ShowAsync();
                     break;
@@ -39,7 +46,7 @@ public class ManagerMenuScreen : BaseScreen
                     ApiClient.ClearAuthToken();
                     SessionManager.Clear();
                     return;
-                case "2" or "3" or "5" or "6":
+                case "5" or "6":
                     ConsoleHelper.WriteWarning("This feature is not implemented yet. It will be added in an upcoming phase.");
                     Wait();
                     break;

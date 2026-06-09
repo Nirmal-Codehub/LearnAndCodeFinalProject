@@ -4,9 +4,9 @@ public interface IAllocationService
 {
     Task<AllocationResult> CreateAllocationAsync(CreateAllocationRequest request, int requestingManagerId);
     Task EndAllocationAsync(int allocationId, int requestingManagerId);
-    Task<IEnumerable<AllocationInfo>> GetAllAllocationsAsync();
-    Task<IEnumerable<AllocationInfo>> GetProjectAllocationsAsync(int projectId);
-    Task<IEnumerable<AllocationInfo>> GetEmployeeAllocationsAsync(int employeeId);
+    Task<IEnumerable<AllocationSummary>> GetAllAllocationsAsync();
+    Task<IEnumerable<AllocationSummary>> GetProjectAllocationsAsync(int projectId);
+    Task<IEnumerable<AllocationSummary>> GetEmployeeAllocationsAsync(int employeeId);
 }
 
 public record CreateAllocationRequest(
@@ -22,6 +22,15 @@ public record AllocationResult(
     string EmployeeName,
     string ProjectName,
     int UtilisationPercent,
+    DateOnly FromDate,
+    DateOnly ToDate
+);
+
+public record AllocationSummary(
+    int AllocationId,
+    string EmployeeName,
+    string ProjectName,
+    int Percent,
     DateOnly FromDate,
     DateOnly ToDate
 );
