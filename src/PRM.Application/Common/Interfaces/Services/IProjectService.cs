@@ -28,9 +28,12 @@ public record UpdateProjectRequest(
     DateOnly StartDate,
     DateOnly EndDate,
     ProjectStatus Status,
+    ProjectHealth Health,
     int ManagerId,
     int TotalStoryPoints
 );
+
+public record UpdateHealthRequest(ProjectHealth Health);
 
 public record ProjectSummary(
     int Id,
@@ -46,12 +49,20 @@ public record ProjectSummary(
 public record ProjectDetail(
     int Id,
     string Name,
+    string Description,
+    DateOnly StartDate,
+    DateOnly EndDate,
     string Status,
     string Health,
+    int ManagerId,
+    string ManagerName,
+    int TotalStoryPoints,
+    int CompletedStoryPoints,
     IEnumerable<MilestoneSummary> Milestones,
-    IEnumerable<AllocationInfo> Allocations,
+    IEnumerable<ProjectAllocationInfo> Allocations,
     IEnumerable<RiskFlag> RiskFlags
 );
 
 public record MilestoneSummary(int Id, string Title, DateOnly DueDate, int StoryPoints, string Status, bool IsOverdue);
+public record ProjectAllocationInfo(int Id, string EmployeeName, int Percent, DateOnly FromDate, DateOnly ToDate);
 public record RiskFlag(string Message, bool IsCritical);

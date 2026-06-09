@@ -55,11 +55,11 @@ public static class ConsoleHelper
 
     public static void Clear() => Console.Clear();
 
-    public static void Wait(string message = "Press any key to continue...")
+    public static void Wait(string message = "[ any key ]")
     {
         Console.WriteLine();
         Console.ForegroundColor = ConsoleColor.DarkGray;
-        Console.Write(message);
+        Console.Write("  " + message);
         Console.ResetColor();
         Console.ReadKey(intercept: true);
     }
