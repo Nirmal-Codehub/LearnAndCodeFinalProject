@@ -10,6 +10,13 @@ public class ProjectRepository : GenericRepository<Project>, IProjectRepository
 {
     public ProjectRepository(AppDbContext context) : base(context) { }
 
+    public async Task<IEnumerable<Project>> GetAllWithMilestonesAsync() =>
+        await _dbSet
+            .Include(p => p.Manager)
+            .Include(p => p.Milestones)
+            .OrderBy(p => p.Name)
+            .ToListAsync();
+
     public async Task<IEnumerable<Project>> GetByManagerIdAsync(int managerId) =>
         await _dbSet
             .Include(p => p.Manager)

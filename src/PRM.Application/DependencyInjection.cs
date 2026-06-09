@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PRM.Application.Common.Interfaces.Services;
 using PRM.Application.Features.Auth;
 using PRM.Application.Features.Employees;
+using PRM.Application.Features.Projects;
 using PRM.Application.Features.Users;
 
 namespace PRM.Application;
@@ -14,6 +15,8 @@ public static class DependencyInjection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<ISkillService, SkillService>();
+        services.AddScoped<IProjectService, ProjectService>();
+        services.AddScoped<IMilestoneService, MilestoneService>();
         return services;
     }
 }
