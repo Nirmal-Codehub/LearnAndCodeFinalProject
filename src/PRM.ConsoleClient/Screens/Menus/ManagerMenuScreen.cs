@@ -1,10 +1,11 @@
 using PRM.ConsoleClient.Infrastructure;
+using PRM.ConsoleClient.Models;
 
 namespace PRM.ConsoleClient.Screens.Menus;
 
 public class ManagerMenuScreen : BaseScreen
 {
-    public Task ShowAsync()
+    public async Task ShowAsync()
     {
         while (true)
         {
@@ -13,34 +14,72 @@ public class ManagerMenuScreen : BaseScreen
                 $"Welcome, {SessionManager.FullName}!",
                 $"{DateTime.Now:dd-MM-yyyy  HH:mm}");
 
-            Console.WriteLine("1. Resource Dashboard   (coming in Phase 5)");
-            Console.WriteLine("2. Allocate Resource    (coming in Phase 5)");
-            Console.WriteLine("3. My Projects          (coming in Phase 7)");
-            Console.WriteLine("4. Timesheets           (coming in Phase 6)");
-            Console.WriteLine("5. AI Assistant         (coming in Phase 8)");
-            Console.WriteLine("6. Logout");
+            Console.WriteLine("1. View My Team");
+            Console.WriteLine("2. Resource Dashboard   (coming in Phase 5)");
+            Console.WriteLine("3. Allocate Resource    (coming in Phase 5)");
+            Console.WriteLine("4. My Projects          (coming in Phase 7)");
+            Console.WriteLine("5. Timesheets           (coming in Phase 6)");
+            Console.WriteLine("6. AI Assistant         (coming in Phase 8)");
+            Console.WriteLine("7. Logout");
             Console.WriteLine();
             Console.Write("Enter option: ");
 
             var option = Console.ReadLine()?.Trim();
 
-            if (option == "6")
+            switch (option)
             {
-                ApiClient.ClearAuthToken();
-                SessionManager.Clear();
-                return Task.CompletedTask;
-            }
-
-            if (option is "1" or "2" or "3" or "4" or "5")
-            {
-                ConsoleHelper.WriteWarning("This feature is not implemented yet. It will be added in an upcoming phase.");
-                Wait();
-            }
-            else
-            {
-                ConsoleHelper.WriteError("Invalid option.");
-                Wait();
+                case "1":
+                    await ShowMyTeamAsync();
+                    break;
+                case "7":
+                    ApiClient.ClearAuthToken();
+                    SessionManager.Clear();
+                    return;
+                case "2" or "3" or "4" or "5" or "6":
+                    ConsoleHelper.WriteWarning("This feature is not implemented yet. It will be added in an upcoming phase.");
+                    Wait();
+                    break;
+                default:
+                    ConsoleHelper.WriteError("Invalid option.");
+                    Wait();
+                    break;
             }
         }
+    }
+
+    private async Task ShowMyTeamAsync()
+    {
+        ConsoleHelper.Clear();
+        ConsoleHelper.DrawHeader("MY TEAM");
+
+        var result = await ApiClient.GetAsync<List<EmployeeSummaryModel>>("/api/employees");
+
+        if (!result.IsSuccess)
+        {
+            ConsoleHelper.WriteError(result.Error ?? "Failed to load team.");
+            Wait();
+            return;
+        }
+
+        var team = result.Data!;
+
+        if (team.Count == 0)
+        {
+            ConsoleHelper.WriteWarning("You have no team members assigned yet.");
+            Wait();
+            return;
+        }
+
+        Console.WriteLine($"{"ID",-5} {"Full Name",-22} {"Department",-18} {"Status"}");
+        ConsoleHelper.DrawDivider();
+
+        foreach (var emp in team)
+            Console.WriteLine($"{emp.Id,-5} {emp.FullName,-22} {emp.Department,-18} {emp.Status}");
+
+        ConsoleHelper.DrawDivider();
+        Console.WriteLine($"Total: {team.Count}");
+        Console.WriteLine();
+
+        Wait();
     }
 }

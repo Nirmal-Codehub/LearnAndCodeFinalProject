@@ -21,4 +21,21 @@ public class SkillRepository : GenericRepository<Skill>, ISkillRepository
     public async Task<EmployeeSkill?> GetEmployeeSkillAsync(int employeeId, int skillId) =>
         await _context.EmployeeSkills
             .FirstOrDefaultAsync(es => es.EmployeeId == employeeId && es.SkillId == skillId);
+
+    public async Task AddEmployeeSkillAsync(EmployeeSkill employeeSkill)
+    {
+        await _context.EmployeeSkills.AddAsync(employeeSkill);
+    }
+
+    public Task UpdateEmployeeSkillAsync(EmployeeSkill employeeSkill)
+    {
+        _context.EmployeeSkills.Update(employeeSkill);
+        return Task.CompletedTask;
+    }
+
+    public Task RemoveEmployeeSkillAsync(EmployeeSkill employeeSkill)
+    {
+        _context.EmployeeSkills.Remove(employeeSkill);
+        return Task.CompletedTask;
+    }
 }

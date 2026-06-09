@@ -1,5 +1,6 @@
 using PRM.ConsoleClient.Infrastructure;
 using PRM.ConsoleClient.Screens.Admin;
+using PRM.ConsoleClient.Screens.Admin.Employees;
 
 namespace PRM.ConsoleClient.Screens.Menus;
 
@@ -14,7 +15,7 @@ public class AdminMenuScreen : BaseScreen
                 "ADMIN PANEL",
                 $"Welcome, {SessionManager.FullName}  |  {DateTime.Now:dd-MM-yyyy  HH:mm}");
 
-            Console.WriteLine("1. Manage Employees        (coming in Phase 3)");
+            Console.WriteLine("1. Manage Employees");
             Console.WriteLine("2. Manage Projects         (coming in Phase 4)");
             Console.WriteLine("3. View All Allocations    (coming in Phase 5)");
             Console.WriteLine("4. Manage Users");
@@ -27,6 +28,9 @@ public class AdminMenuScreen : BaseScreen
 
             switch (option)
             {
+                case "1":
+                    await new ManageEmployeesScreen().ShowAsync();
+                    break;
                 case "4":
                     await new ManageUsersScreen().ShowAsync();
                     break;
@@ -34,7 +38,7 @@ public class AdminMenuScreen : BaseScreen
                     ApiClient.ClearAuthToken();
                     SessionManager.Clear();
                     return;
-                case "1" or "2" or "3" or "5":
+                case "2" or "3" or "5":
                     ConsoleHelper.WriteWarning("This feature is not implemented yet. It will be added in an upcoming phase.");
                     Wait();
                     break;

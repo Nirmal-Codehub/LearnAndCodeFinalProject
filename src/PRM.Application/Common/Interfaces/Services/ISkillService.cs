@@ -10,4 +10,6 @@ public interface ISkillService
 
 public record AddSkillRequest(string SkillName, string Category, string ProficiencyLevel);
 
+public record UpdateProficiencyRequest(string ProficiencyLevel);
+
 public record EmployeeSkillSummary(int SkillId, string SkillName, string Category, string ProficiencyLevel);
