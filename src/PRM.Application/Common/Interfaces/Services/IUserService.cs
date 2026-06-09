@@ -4,6 +4,7 @@ public interface IUserService
 {
     Task<UserSummary> CreateUserAsync(CreateUserRequest request);
     Task<IEnumerable<UserSummary>> GetAllUsersAsync();
+    Task<UserSummary?> FindByUsernameOrIdAsync(string query);
     Task ResetPasswordAsync(int userId, string newTemporaryPassword);
     Task DeactivateUserAsync(int userId);
     Task ReactivateUserAsync(int userId);
@@ -24,3 +25,5 @@ public record UserSummary(
     string Role,
     bool IsActive
 );
+
+public record ResetPasswordRequest(string NewTemporaryPassword);
