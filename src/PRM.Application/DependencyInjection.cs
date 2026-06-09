@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using PRM.Application.Common.Interfaces.Services;
+using PRM.Application.Features.Auth;
 
 namespace PRM.Application;
 
@@ -6,8 +8,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // Service implementations are registered here as each feature is implemented.
-        // e.g. services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAuthService, AuthService>();
         return services;
     }
 }

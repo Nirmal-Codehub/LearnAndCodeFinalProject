@@ -12,19 +12,14 @@
 USE PRMToolDb;
 GO
 
--- Admin User (only insert if not already present)
-IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Username] = 'admin')
-BEGIN
-    INSERT INTO [dbo].[Users]
-        ([Username], [Email], [FullName], [PasswordHash], [Role], [IsActive], [ForcePasswordChange], [CreatedAt], [UpdatedAt])
-    VALUES
-        ('admin', 'admin@prmtool.local', 'System Administrator',
-         '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LPVd/QB.zOW', -- Admin@1234
-         'Admin', 1, 1, GETUTCDATE(), GETUTCDATE());
-
-    PRINT 'Admin user seeded. Username: admin  Password: Admin@1234';
-    PRINT 'WARNING: Change this password on first login!';
-END
+-- Admin User
+-- NOTE: Do NOT insert the admin user from this script.
+-- The API's DatabaseSeeder.cs handles admin creation on startup
+-- using BCrypt.Net to generate a proper password hash at runtime.
+-- If you need to reset the admin, run:
+--   DELETE FROM Users WHERE Username = 'admin';
+-- Then restart the API and it will recreate it with password: Admin@1234
+PRINT 'Admin user is seeded automatically by the API on first startup (DatabaseSeeder.cs).';
 
 -- System Configuration defaults
 IF NOT EXISTS (SELECT 1 FROM [dbo].[SystemConfigurations] WHERE [Key] = 'LLMProvider')
