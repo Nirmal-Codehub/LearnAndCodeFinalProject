@@ -13,11 +13,13 @@ public class ProjectsController : ControllerBase
 {
     private readonly IProjectService _projectService;
     private readonly IMilestoneService _milestoneService;
+    private readonly IProjectHealthService _projectHealthService;
 
-    public ProjectsController(IProjectService projectService, IMilestoneService milestoneService)
+    public ProjectsController(IProjectService projectService, IMilestoneService milestoneService, IProjectHealthService projectHealthService)
     {
         _projectService = projectService;
         _milestoneService = milestoneService;
+        _projectHealthService = projectHealthService;
     }
 
     // --- Project endpoints ---
@@ -76,6 +78,14 @@ public class ProjectsController : ControllerBase
     {
         await _projectService.UpdateProjectHealthAsync(id, request.Health);
         return Ok(new { message = "Project health updated." });
+    }
+
+    [HttpPost("health/recalculate")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> RecalculateHealth()
+    {
+        await _projectHealthService.RecalculateAllAsync();
+        return Ok(new { message = "Project health recalculated for all active projects." });
     }
 
     // --- Milestone endpoints ---

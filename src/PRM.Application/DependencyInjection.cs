@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IMilestoneService, MilestoneService>();
         services.AddScoped<IAllocationService, AllocationService>();
         services.AddScoped<ITimesheetService, TimesheetService>();
+        services.AddScoped<IProjectHealthService, ProjectHealthService>();
         return services;
     }
 }

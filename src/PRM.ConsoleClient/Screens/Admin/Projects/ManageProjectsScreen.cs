@@ -16,7 +16,8 @@ public class ManageProjectsScreen : BaseScreen
             Console.WriteLine("3. View Project Details");
             Console.WriteLine("4. Update Project Info");
             Console.WriteLine("5. Manage Milestones");
-            Console.WriteLine("6. Back");
+            Console.WriteLine("6. Recalculate Project Health");
+            Console.WriteLine("7. Back");
             Console.WriteLine();
             Console.Write("Enter option: ");
 
@@ -40,6 +41,9 @@ public class ManageProjectsScreen : BaseScreen
                     await new ManageMilestonesScreen().ShowAsync();
                     break;
                 case "6":
+                    await RecalculateHealthAsync();
+                    break;
+                case "7":
                     return;
                 default:
                     ConsoleHelper.WriteError("Invalid option.");
@@ -47,5 +51,40 @@ public class ManageProjectsScreen : BaseScreen
                     break;
             }
         }
+    }
+
+    private async Task RecalculateHealthAsync()
+    {
+        ConsoleHelper.Clear();
+        ConsoleHelper.DrawHeader("RECALCULATE PROJECT HEALTH");
+
+        Console.WriteLine("  This will auto-evaluate and update the health status");
+        Console.WriteLine("  of all active and planned projects based on:");
+        Console.WriteLine("  - Overdue milestones");
+        Console.WriteLine("  - Days remaining until project deadline");
+        Console.WriteLine();
+        Console.Write("  Confirm? (Y/N): ");
+
+        var confirm = Console.ReadLine()?.Trim().ToUpper();
+        if (confirm != "Y")
+        {
+            ConsoleHelper.WriteWarning("Cancelled.");
+            Wait();
+            return;
+        }
+
+        var result = await ApiClient.PostAsync<object>("/api/projects/health/recalculate", new { });
+
+        if (!result.IsSuccess)
+        {
+            ConsoleHelper.WriteError(result.Error ?? "Health recalculation failed.");
+        }
+        else
+        {
+            ConsoleHelper.WriteSuccess("Project health recalculated successfully.");
+            Console.WriteLine("  View All Projects to see updated health status.");
+        }
+
+        Wait();
     }
 }

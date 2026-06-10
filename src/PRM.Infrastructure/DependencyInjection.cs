@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PRM.Application.Common.Interfaces.Infrastructure;
 using PRM.Domain.Interfaces.Repositories;
+using PRM.Infrastructure.BackgroundJobs;
 using PRM.Infrastructure.Persistence;
 using PRM.Infrastructure.Persistence.Repositories;
 using PRM.Infrastructure.Persistence.Seeds;
@@ -32,9 +33,9 @@ public static class DependencyInjection
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IDateTimeProvider, DateTimeProvider>();
 
-        // AI services and Scheduler registered here as they are implemented
+        services.AddHostedService<ProjectHealthScheduler>();
+        // AI services registered when implemented in Phase 8
         // services.AddScoped<IAIService, GeminiAIService>() / GroqAIService via resolver
-        // services.AddHostedService<ProjectHealthScheduler>()
 
         return services;
     }
