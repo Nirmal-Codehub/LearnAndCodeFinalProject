@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PRM.Application.Common.Interfaces.Infrastructure;
+using PRM.Application.Common.Interfaces.Services;
 using PRM.Domain.Interfaces.Repositories;
+using PRM.Infrastructure.AI;
 using PRM.Infrastructure.BackgroundJobs;
 using PRM.Infrastructure.Persistence;
 using PRM.Infrastructure.Persistence.Repositories;
@@ -34,8 +36,18 @@ public static class DependencyInjection
         services.AddScoped<IDateTimeProvider, DateTimeProvider>();
 
         services.AddHostedService<ProjectHealthScheduler>();
-        // AI services registered when implemented in Phase 8
-        // services.AddScoped<IAIService, GeminiAIService>() / GroqAIService via resolver
+        services.AddHttpClient();
+        services.AddScoped<IAIService>(sp =>
+        {
+            var config = sp.GetRequiredService<IConfiguration>();
+            var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
+            var provider = config["AI:Provider"] ?? "Gemini";
+            var apiKey = config["AI:ApiKey"] ?? "";
+
+            return provider.Equals("Groq", StringComparison.OrdinalIgnoreCase)
+                ? new GroqAIService(httpClientFactory, apiKey)
+                : (IAIService)new GeminiAIService(httpClientFactory, apiKey);
+        });
 
         return services;
     }

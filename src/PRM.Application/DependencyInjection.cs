@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PRM.Application.Common.Interfaces.Services;
+using PRM.Application.Features.AI;
 using PRM.Application.Features.Allocations;
 using PRM.Application.Features.Auth;
 using PRM.Application.Features.Employees;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<IAllocationService, AllocationService>();
         services.AddScoped<ITimesheetService, TimesheetService>();
         services.AddScoped<IProjectHealthService, ProjectHealthService>();
+        services.AddScoped<IAIAssistantService, AIAssistantService>();
         return services;
     }
 }

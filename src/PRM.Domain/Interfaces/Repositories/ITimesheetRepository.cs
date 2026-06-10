@@ -8,4 +8,5 @@ public interface ITimesheetRepository : IGenericRepository<Timesheet>
     Task<IEnumerable<Timesheet>> GetByEmployeeIdAsync(int employeeId);
     Task<IEnumerable<Timesheet>> GetTeamTimesheetsByWeekAsync(IEnumerable<int> employeeIds, DateOnly weekStart);
     Task<Timesheet?> GetWithEntriesAsync(int id);
+    Task<IEnumerable<Timesheet>> GetRecentWithTagsAsync(IEnumerable<int> employeeIds, DateOnly since);
 }

@@ -10,6 +10,8 @@ public class ManageEmployeeSkillsScreen : BaseScreen
         ConsoleHelper.Clear();
         ConsoleHelper.DrawHeader("MANAGE EMPLOYEE SKILLS");
 
+        await ShowEmployeeListAsync();
+
         Console.Write("Enter Employee ID : ");
         var input = Console.ReadLine()?.Trim();
 
@@ -196,6 +198,19 @@ public class ManageEmployeeSkillsScreen : BaseScreen
             ConsoleHelper.WriteError(result.Error ?? "Failed to update proficiency.");
 
         Wait();
+    }
+
+    private async Task ShowEmployeeListAsync()
+    {
+        var result = await ApiClient.GetAsync<List<EmployeeSummaryModel>>("/api/employees");
+        if (!result.IsSuccess || result.Data!.Count == 0) return;
+
+        Console.WriteLine($"  {"ID",-6} {"Name",-24} {"Department",-16} {"Status"}");
+        ConsoleHelper.DrawDivider();
+        foreach (var e in result.Data!)
+            Console.WriteLine($"  {e.Id,-6} {e.FullName,-24} {e.Department,-16} {e.Status}");
+        ConsoleHelper.DrawDivider();
+        Console.WriteLine();
     }
 
     private async Task RemoveSkillAsync(int employeeId, List<EmployeeSkillSummaryModel> skills)

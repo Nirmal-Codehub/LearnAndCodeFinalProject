@@ -32,4 +32,11 @@ public class TimesheetRepository : GenericRepository<Timesheet>, ITimesheetRepos
             .Include(t => t.Entries).ThenInclude(e => e.Project)
             .Include(t => t.Entries).ThenInclude(e => e.ActivityTags)
             .FirstOrDefaultAsync(t => t.Id == id);
+
+    public async Task<IEnumerable<Timesheet>> GetRecentWithTagsAsync(
+        IEnumerable<int> employeeIds, DateOnly since) =>
+        await _dbSet
+            .Include(t => t.Entries).ThenInclude(e => e.ActivityTags)
+            .Where(t => employeeIds.Contains(t.EmployeeId) && t.WeekStartDate >= since)
+            .ToListAsync();
 }

@@ -11,6 +11,7 @@ public record CandidateContext(
     string FullName,
     IEnumerable<string> Skills,
     int FreeCapacityPercent,
+    int FreeHoursPerWeek,
     IEnumerable<string> RecentActivityTags
 );
 

@@ -21,7 +21,7 @@ public class ManagerMenuScreen : BaseScreen
             Console.WriteLine("3. Allocate Resource");
             Console.WriteLine("4. My Projects");
             Console.WriteLine("5. Team Timesheets");
-            Console.WriteLine("6. AI Assistant         (coming in Phase 8)");
+            Console.WriteLine("6. AI Assistant");
             Console.WriteLine("7. Logout");
             Console.WriteLine();
             Console.Write("Enter option: ");
@@ -50,8 +50,7 @@ public class ManagerMenuScreen : BaseScreen
                     await new TeamTimesheetsScreen().ShowAsync();
                     break;
                 case "6":
-                    ConsoleHelper.WriteWarning("This feature is not implemented yet. It will be added in an upcoming phase.");
-                    Wait();
+                    await new AIAssistantScreen().ShowAsync();
                     break;
                 default:
                     ConsoleHelper.WriteError("Invalid option.");
