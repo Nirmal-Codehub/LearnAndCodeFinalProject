@@ -43,15 +43,14 @@ public class AIAssistantScreen : BaseScreen
         ConsoleHelper.Clear();
         ConsoleHelper.DrawHeader("FIND BEST RESOURCE");
 
-        Console.WriteLine("  Describe the skills or experience you need.");
-        Console.WriteLine("  Example: \"React developer with REST API experience\"");
+        Console.WriteLine("  Describe your requirement in plain English:");
         Console.WriteLine();
-        Console.Write("  Requirement: ");
+        Console.Write("  > ");
         var requirement = Console.ReadLine()?.Trim();
 
-        if (string.IsNullOrWhiteSpace(requirement))
+        if (string.IsNullOrWhiteSpace(requirement) || requirement.Length < 10)
         {
-            ConsoleHelper.WriteError("Requirement cannot be empty.");
+            ConsoleHelper.WriteError("Please describe a project staffing requirement (at least 10 characters).");
             Wait();
             return;
         }
@@ -79,7 +78,7 @@ public class AIAssistantScreen : BaseScreen
 
         if (matches.Count == 0)
         {
-            ConsoleHelper.WriteWarning("No matching resources found for this requirement.");
+            ConsoleHelper.WriteWarning("No matching resources found. Ensure your requirement describes a project staffing need (e.g. skills, role, duration).");
             Wait();
             return;
         }

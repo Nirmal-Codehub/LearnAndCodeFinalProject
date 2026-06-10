@@ -68,6 +68,8 @@ public class GeminiAIService : IAIService
     {
         var sb = new StringBuilder();
         sb.AppendLine("You are a resource allocation assistant for a software project management tool.");
+        sb.AppendLine("Your ONLY purpose is to match employees to project staffing requirements.");
+        sb.AppendLine("If the input is not a legitimate project staffing requirement (e.g. general knowledge questions, weather, jokes, or anything unrelated to finding team members), return [].");
         sb.AppendLine($"Find the best available employees for this requirement: \"{requirement}\"");
         sb.AppendLine();
         sb.AppendLine("Available employees:");
