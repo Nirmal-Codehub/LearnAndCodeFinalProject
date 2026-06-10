@@ -21,7 +21,7 @@ public class AdminMenuScreen : BaseScreen
             Console.WriteLine("2. Manage Projects");
             Console.WriteLine("3. Manage Allocations");
             Console.WriteLine("4. Manage Users");
-            Console.WriteLine("5. System Configuration    (coming in Phase 9)");
+            Console.WriteLine("5. System Configuration");
             Console.WriteLine("6. Logout");
             Console.WriteLine();
             Console.Write("Enter option: ");
@@ -47,8 +47,7 @@ public class AdminMenuScreen : BaseScreen
                     await new ManageAllocationsScreen().ShowAsync();
                     break;
                 case "5":
-                    ConsoleHelper.WriteWarning("This feature is not implemented yet. It will be added in an upcoming phase.");
-                    Wait();
+                    await new SystemConfigurationScreen().ShowAsync();
                     break;
                 default:
                     ConsoleHelper.WriteError("Invalid option.");

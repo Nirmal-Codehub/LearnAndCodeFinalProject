@@ -11,7 +11,7 @@ public class AIAssistantService : IAIAssistantService
     private readonly IAllocationRepository _allocationRepository;
     private readonly ITimesheetRepository _timesheetRepository;
     private readonly IProjectRepository _projectRepository;
-    private readonly ISystemConfigurationRepository _systemConfigRepository;
+    private readonly ISystemConfigService _systemConfigService;
     private readonly IAIService _aiService;
 
     public AIAssistantService(
@@ -19,14 +19,14 @@ public class AIAssistantService : IAIAssistantService
         IAllocationRepository allocationRepository,
         ITimesheetRepository timesheetRepository,
         IProjectRepository projectRepository,
-        ISystemConfigurationRepository systemConfigRepository,
+        ISystemConfigService systemConfigService,
         IAIService aiService)
     {
         _employeeRepository = employeeRepository;
         _allocationRepository = allocationRepository;
         _timesheetRepository = timesheetRepository;
         _projectRepository = projectRepository;
-        _systemConfigRepository = systemConfigRepository;
+        _systemConfigService = systemConfigService;
         _aiService = aiService;
     }
 
@@ -129,9 +129,6 @@ public class AIAssistantService : IAIAssistantService
         return await _aiService.GenerateRiskSummaryAsync(context);
     }
 
-    private async Task<int> GetMaxWeeklyHoursAsync()
-    {
-        var value = await _systemConfigRepository.GetValueAsync("MaxWeeklyHours");
-        return int.TryParse(value, out var hours) ? hours : 40;
-    }
+    private async Task<int> GetMaxWeeklyHoursAsync() =>
+        await _systemConfigService.GetMaxWeeklyHoursAsync();
 }

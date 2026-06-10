@@ -5,6 +5,7 @@ using PRM.Application.Features.Allocations;
 using PRM.Application.Features.Auth;
 using PRM.Application.Features.Employees;
 using PRM.Application.Features.Projects;
+using PRM.Application.Features.SystemConfig;
 using PRM.Application.Features.Timesheets;
 using PRM.Application.Features.Users;
 
@@ -23,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IAllocationService, AllocationService>();
         services.AddScoped<ITimesheetService, TimesheetService>();
         services.AddScoped<IProjectHealthService, ProjectHealthService>();
+        services.AddScoped<ISystemConfigService, SystemConfigService>();
         services.AddScoped<IAIAssistantService, AIAssistantService>();
         return services;
     }

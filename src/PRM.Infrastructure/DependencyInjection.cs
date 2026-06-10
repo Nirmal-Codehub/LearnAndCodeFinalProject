@@ -37,17 +37,7 @@ public static class DependencyInjection
 
         services.AddHostedService<ProjectHealthScheduler>();
         services.AddHttpClient();
-        services.AddScoped<IAIService>(sp =>
-        {
-            var config = sp.GetRequiredService<IConfiguration>();
-            var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
-            var provider = config["AI:Provider"] ?? "Gemini";
-            var apiKey = config["AI:ApiKey"] ?? "";
-
-            return provider.Equals("Groq", StringComparison.OrdinalIgnoreCase)
-                ? new GroqAIService(httpClientFactory, apiKey)
-                : (IAIService)new GeminiAIService(httpClientFactory, apiKey);
-        });
+        services.AddScoped<IAIService, AIServiceRouter>();
 
         return services;
     }
