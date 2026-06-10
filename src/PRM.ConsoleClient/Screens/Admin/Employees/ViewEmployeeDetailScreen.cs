@@ -10,6 +10,17 @@ public class ViewEmployeeDetailScreen : BaseScreen
         ConsoleHelper.Clear();
         ConsoleHelper.DrawHeader("EMPLOYEE DETAILS");
 
+        var listResult = await ApiClient.GetAsync<List<EmployeeSummaryModel>>("/api/employees");
+        if (listResult.IsSuccess && listResult.Data!.Count > 0)
+        {
+            Console.WriteLine($"  {"ID",-6} {"Name",-24} {"Department",-16} {"Status"}");
+            ConsoleHelper.DrawDivider();
+            foreach (var e in listResult.Data!)
+                Console.WriteLine($"  {e.Id,-6} {e.FullName,-24} {e.Department,-16} {e.Status}");
+            ConsoleHelper.DrawDivider();
+            Console.WriteLine();
+        }
+
         Console.Write("Enter Employee ID : ");
         var input = Console.ReadLine()?.Trim();
 

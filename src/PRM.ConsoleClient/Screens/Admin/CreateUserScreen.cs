@@ -85,7 +85,8 @@ public class CreateUserScreen : BaseScreen
 
             Console.WriteLine();
             ConsoleHelper.WriteSuccess($"  User '{result.Data!.Username}' created successfully!");
-            ConsoleHelper.WriteInfo($"  Role: {result.Data.Role}");
+            ConsoleHelper.WriteInfo($"  User ID  : {result.Data.Id}");
+            ConsoleHelper.WriteInfo($"  Role     : {result.Data.Role}");
             ConsoleHelper.WriteInfo("  They will be prompted to set a new password on first login.");
             Wait();
             return;
