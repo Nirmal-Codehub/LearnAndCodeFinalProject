@@ -51,7 +51,17 @@ public class GemmaAIService : IAIService
             client.DefaultRequestHeaders.Add("apikey", _apiKey);
 
         var body = new { model = ModelName, prompt, stream = false };
-        var response = await client.PostAsJsonAsync(BaseUrl, body);
+
+        HttpResponseMessage response;
+        try
+        {
+            response = await client.PostAsJsonAsync(BaseUrl, body);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            throw new BusinessRuleException(
+                "Could not reach the Gemma AI server. Please check the network or try again later.");
+        }
 
         if (!response.IsSuccessStatusCode)
         {
