@@ -13,8 +13,9 @@ public class AIAssistantScreen : BaseScreen
             ConsoleHelper.DrawHeader("AI ASSISTANT");
 
             Console.WriteLine("1. Find Best Resource for a Requirement");
-            Console.WriteLine("2. Generate Project Risk Summary");
-            Console.WriteLine("3. Back");
+            Console.WriteLine("2. Staff a Team  (Multi-Role Single Pass)");
+            Console.WriteLine("3. Generate Project Risk Summary");
+            Console.WriteLine("4. Back");
             Console.WriteLine();
             Console.Write("Enter option: ");
 
@@ -26,9 +27,12 @@ public class AIAssistantScreen : BaseScreen
                     await FindBestResourceAsync();
                     break;
                 case "2":
-                    await GenerateRiskSummaryAsync();
+                    await StaffTeamAsync();
                     break;
                 case "3":
+                    await GenerateRiskSummaryAsync();
+                    break;
+                case "4":
                     return;
                 default:
                     ConsoleHelper.WriteError("Invalid option.");
@@ -56,11 +60,11 @@ public class AIAssistantScreen : BaseScreen
         }
 
         Console.WriteLine();
-        Console.WriteLine("  Searching DB and calling AI...");
-
-        var result = await ApiClient.PostAsync<List<SkillMatchResultModel>>(
-            "/api/ai/match-resources",
-            new { requirement });
+        var result = await RunWithSpinnerAsync(
+            "  Contacting AI",
+            () => ApiClient.PostAsync<List<SkillMatchResultModel>>(
+                "/api/ai/match-resources",
+                new { requirement }));
 
         if (!result.IsSuccess)
         {
@@ -94,6 +98,110 @@ public class AIAssistantScreen : BaseScreen
 
         ConsoleHelper.DrawDivider();
         Console.WriteLine($"  {matches.Count} match(es) found.");
+        Console.WriteLine();
+
+        Wait();
+    }
+
+    private async Task StaffTeamAsync()
+    {
+        ConsoleHelper.Clear();
+        ConsoleHelper.DrawHeader("STAFF A TEAM — MULTI-ROLE");
+
+        Console.WriteLine("  The AI fills all roles in one pass across the whole organisation.");
+        Console.WriteLine("  No person will be assigned to two roles.");
+        Console.WriteLine();
+
+        Console.Write("  How many roles? ");
+        if (!int.TryParse(Console.ReadLine()?.Trim(), out var roleCount) || roleCount < 1 || roleCount > 10)
+        {
+            ConsoleHelper.WriteError("Enter a number between 1 and 10.");
+            Wait();
+            return;
+        }
+
+        var request = new StaffTeamRequestModel();
+
+        for (var i = 1; i <= roleCount; i++)
+        {
+            Console.WriteLine();
+            Console.Write($"  Role {i} title  : ");
+            var roleName = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(roleName))
+            {
+                ConsoleHelper.WriteError("Role name cannot be empty.");
+                Wait();
+                return;
+            }
+
+            Console.Write($"  Required skill : ");
+            var skillName = Console.ReadLine()?.Trim();
+
+            Console.Write($"  Min proficiency (Beginner / Intermediate / Advanced): ");
+            var proficiency = Console.ReadLine()?.Trim();
+
+            if (string.IsNullOrWhiteSpace(skillName) || string.IsNullOrWhiteSpace(proficiency))
+            {
+                ConsoleHelper.WriteError("Skill and proficiency cannot be empty.");
+                Wait();
+                return;
+            }
+
+            request.Roles.Add(new RoleRequirementModel
+            {
+                RoleName = roleName,
+                RequiredSkills = [new SkillRequirementModel { SkillName = skillName, MinProficiency = proficiency }]
+            });
+        }
+
+        Console.WriteLine();
+        var result = await RunWithSpinnerAsync(
+            "  Staffing team",
+            () => ApiClient.PostAsync<TeamStaffingResultModel>("/api/ai/staff-team", request));
+
+        if (!result.IsSuccess)
+        {
+            ConsoleHelper.WriteError(result.Error ?? "AI request failed.");
+            Wait();
+            return;
+        }
+
+        var data = result.Data!;
+
+        ConsoleHelper.Clear();
+        ConsoleHelper.DrawHeader("AI — TEAM STAFFING RESULT");
+
+        if (data.Assignments.Count > 0)
+        {
+            Console.WriteLine("  FILLED ROLES:");
+            ConsoleHelper.DrawDivider();
+            Console.WriteLine($"  {"Role",-28} {"Assigned To",-22} {"Alloc%",-8} {"Reason"}");
+            ConsoleHelper.DrawDivider();
+            foreach (var a in data.Assignments)
+                Console.WriteLine($"  {a.RoleName,-28} {a.EmployeeName,-22} {a.SuggestedAllocationPercent + "%",-8} {a.Reason}");
+            ConsoleHelper.DrawDivider();
+        }
+
+        if (data.Gaps.Count > 0)
+        {
+            Console.WriteLine();
+            Console.WriteLine("  UNFILLED ROLES (GAPS):");
+            ConsoleHelper.DrawDivider();
+            foreach (var g in data.Gaps)
+            {
+                var gapLabel = g.GapType == "Allocated"
+                    ? "[FULLY ALLOCATED]"
+                    : "[SKILL NOT FOUND]";
+                Console.WriteLine($"  {g.RoleName}  {gapLabel}");
+                Console.WriteLine($"    Why: {g.Reason}");
+                if (!string.IsNullOrWhiteSpace(g.AvailableFrom))
+                    Console.WriteLine($"    Available from: {g.AvailableFrom}");
+            }
+            ConsoleHelper.DrawDivider();
+        }
+
+        Console.WriteLine();
+        Console.WriteLine($"  Filled: {data.Assignments.Count}  |  Gaps: {data.Gaps.Count}");
         Console.WriteLine();
 
         Wait();
@@ -136,11 +244,11 @@ public class AIAssistantScreen : BaseScreen
         }
 
         Console.WriteLine();
-        Console.WriteLine("  Analysing project data and calling AI...");
-
-        var result = await ApiClient.PostAsync<RiskSummaryModel>(
-            $"/api/ai/risk-summary/{projectId}",
-            new { });
+        var result = await RunWithSpinnerAsync(
+            "  Analysing project data",
+            () => ApiClient.PostAsync<RiskSummaryModel>(
+                $"/api/ai/risk-summary/{projectId}",
+                new { }));
 
         if (!result.IsSuccess)
         {
@@ -177,5 +285,32 @@ public class AIAssistantScreen : BaseScreen
 
         Console.WriteLine();
         Wait();
+    }
+
+    private static async Task<T> RunWithSpinnerAsync<T>(string label, Func<Task<T>> task)
+    {
+        var frames = new[] { '|', '/', '-', '\\' };
+        var frame = 0;
+        var cts = new CancellationTokenSource();
+
+        var spinner = Task.Run(async () =>
+        {
+            while (!cts.Token.IsCancellationRequested)
+            {
+                Console.Write($"\r  {label} {frames[frame++ % frames.Length]}  ");
+                await Task.Delay(120, cts.Token).ContinueWith(_ => { });
+            }
+        });
+
+        try
+        {
+            return await task();
+        }
+        finally
+        {
+            cts.Cancel();
+            await spinner;
+            Console.Write($"\r  {label} — done.           \n");
+        }
     }
 }

@@ -26,8 +26,9 @@ public class SystemConfigController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(request.Provider) ||
             (!request.Provider.Equals("Gemini", StringComparison.OrdinalIgnoreCase) &&
-             !request.Provider.Equals("Groq", StringComparison.OrdinalIgnoreCase)))
-            return BadRequest(new { error = "Provider must be 'Gemini' or 'Groq'." });
+             !request.Provider.Equals("Groq",   StringComparison.OrdinalIgnoreCase) &&
+             !request.Provider.Equals("Gemma",  StringComparison.OrdinalIgnoreCase)))
+            return BadRequest(new { error = "Provider must be 'Gemini', 'Groq', or 'Gemma'." });
 
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         await _configService.UpdateLlmProviderAsync(request.Provider, userId);

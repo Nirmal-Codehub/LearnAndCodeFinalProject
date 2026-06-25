@@ -9,13 +9,13 @@ public class ManageEmployeesScreen : BaseScreen
         while (true)
         {
             ConsoleHelper.Clear();
-            ConsoleHelper.DrawHeader("MANAGE EMPLOYEES");
+            ConsoleHelper.DrawHeader("MANAGE RESOURCES");
 
-            Console.WriteLine("1. Create Employee Profile");
-            Console.WriteLine("2. View All Employees");
-            Console.WriteLine("3. View Employee Details");
-            Console.WriteLine("4. Update Employee Info");
-            Console.WriteLine("5. Manage Employee Skills");
+            Console.WriteLine("1. Create Resource Profile");
+            Console.WriteLine("2. View All Resources");
+            Console.WriteLine("3. View Resource Details");
+            Console.WriteLine("4. Update Resource Info");
+            Console.WriteLine("5. Manage Resource Skills");
             Console.WriteLine("6. Assign Manager");
             Console.WriteLine("7. Back");
             Console.WriteLine();

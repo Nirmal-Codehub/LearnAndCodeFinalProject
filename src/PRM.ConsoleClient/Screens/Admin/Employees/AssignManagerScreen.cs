@@ -8,25 +8,25 @@ public class AssignManagerScreen : BaseScreen
     public async Task ShowAsync()
     {
         ConsoleHelper.Clear();
-        ConsoleHelper.DrawHeader("ASSIGN MANAGER");
+        ConsoleHelper.DrawHeader("ASSIGN MANAGER TO RESOURCE");
 
         var listResult = await ApiClient.GetAsync<List<EmployeeSummaryModel>>("/api/employees");
         if (listResult.IsSuccess && listResult.Data!.Count > 0)
         {
             Console.WriteLine($"  {"ID",-6} {"Name",-24} {"Department",-16} {"Status"}");
             ConsoleHelper.DrawDivider();
-            foreach (var e in listResult.Data!)
-                Console.WriteLine($"  {e.Id,-6} {e.FullName,-24} {e.Department,-16} {e.Status}");
+            foreach (var r in listResult.Data!)
+                Console.WriteLine($"  {r.Id,-6} {r.FullName,-24} {r.Department,-16} {r.Status}");
             ConsoleHelper.DrawDivider();
             Console.WriteLine();
         }
 
-        Console.Write("Enter Employee ID : ");
+        Console.Write("Enter Resource ID :");
         var input = Console.ReadLine()?.Trim();
 
         if (!int.TryParse(input, out var employeeId))
         {
-            ConsoleHelper.WriteError("Invalid Employee ID. Please enter a number.");
+            ConsoleHelper.WriteError("Invalid Resource ID. Please enter a number.");
             Wait();
             return;
         }
@@ -43,7 +43,7 @@ public class AssignManagerScreen : BaseScreen
         var emp = empResult.Data!;
 
         Console.WriteLine();
-        Console.WriteLine($"  Employee        : {emp.FullName}");
+        Console.WriteLine($"  Resource        :{emp.FullName}");
         Console.WriteLine($"  Current Manager : {emp.ManagerName ?? "Not assigned"}");
         Console.WriteLine();
 

@@ -14,12 +14,12 @@ public class EmployeeMenuScreen : BaseScreen
                 $"Welcome, {SessionManager.FullName}!",
                 $"{DateTime.Now:dd-MM-yyyy}");
 
-            Console.WriteLine("1. Submit Timesheet");
-            Console.WriteLine("2. View My Timesheets");
-            Console.WriteLine("3. View My Allocations");
-            Console.WriteLine("4. Logout");
+            Console.WriteLine("  1. Submit Timesheet");
+            Console.WriteLine("  2. View My Timesheets");
+            Console.WriteLine("  3. View My Allocations");
+            Console.WriteLine("  4. Logout");
             Console.WriteLine();
-            Console.Write("Enter option: ");
+            Console.Write("  Enter option: ");
 
             var option = Console.ReadLine()?.Trim();
 
@@ -39,7 +39,7 @@ public class EmployeeMenuScreen : BaseScreen
                     SessionManager.Clear();
                     return;
                 default:
-                    ConsoleHelper.WriteError("Invalid option.");
+                    ConsoleHelper.WriteError("Invalid option. Enter 1–4.");
                     Wait();
                     break;
             }

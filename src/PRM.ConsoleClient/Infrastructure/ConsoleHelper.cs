@@ -66,11 +66,25 @@ public static class ConsoleHelper
 
     public static string ReadPassword()
     {
+        // VS Code integrated terminal and some CI environments don't support
+        // Console.ReadKey — fall back to plain ReadLine when that's the case.
+        if (Console.IsInputRedirected)
+            return Console.ReadLine() ?? string.Empty;
+
         var password = new StringBuilder();
 
         while (true)
         {
-            var key = Console.ReadKey(intercept: true);
+            ConsoleKeyInfo key;
+            try
+            {
+                key = Console.ReadKey(intercept: true);
+            }
+            catch
+            {
+                // Terminal doesn't support ReadKey — read plain line
+                return Console.ReadLine() ?? string.Empty;
+            }
 
             if (key.Key == ConsoleKey.Enter)
             {

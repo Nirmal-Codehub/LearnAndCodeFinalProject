@@ -6,6 +6,7 @@ public class EmployeeDetailModel
     public string FullName { get; set; } = string.Empty;
     public string Department { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
     public int? ManagerId { get; set; }
     public string? ManagerName { get; set; }
     public List<SkillInfoModel> Skills { get; set; } = [];

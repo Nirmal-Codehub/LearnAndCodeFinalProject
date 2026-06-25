@@ -9,7 +9,7 @@ namespace PRM.API.Controllers;
 
 [ApiController]
 [Route("api/employees")]
-[Authorize(Roles = "Admin,Manager")]
+[Authorize]
 public class EmployeesController : ControllerBase
 {
     private readonly IEmployeeService _employeeService;
@@ -34,6 +34,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> GetAll([FromQuery] string? status, [FromQuery] string? department)
     {
         if (User.IsInRole("Admin"))
@@ -55,6 +56,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> GetDetail(int id)
     {
         var detail = await _employeeService.GetEmployeeDetailAsync(id);
@@ -106,6 +108,7 @@ public class EmployeesController : ControllerBase
     // --- Skills endpoints ---
 
     [HttpGet("{id:int}/skills")]
+    [Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> GetSkills(int id)
     {
         var skills = await _skillService.GetEmployeeSkillsAsync(id);
@@ -113,6 +116,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpPost("{id:int}/skills")]
+    [Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> AddSkill(int id, [FromBody] AddSkillRequest request)
     {
         var validator = new AddSkillRequestValidator();
@@ -125,6 +129,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpPut("{id:int}/skills/{skillId:int}")]
+    [Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> UpdateSkillProficiency(int id, int skillId, [FromBody] UpdateProficiencyRequest request)
     {
         await _skillService.UpdateProficiencyAsync(id, skillId, request.ProficiencyLevel);
@@ -132,6 +137,7 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpDelete("{id:int}/skills/{skillId:int}")]
+    [Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> RemoveSkill(int id, int skillId)
     {
         await _skillService.RemoveSkillAsync(id, skillId);

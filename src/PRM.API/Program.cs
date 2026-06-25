@@ -4,13 +4,27 @@ using System.Text;
 using PRM.Application;
 using PRM.Infrastructure;
 using PRM.API.Middleware;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers()
     .AddJsonOptions(opts =>
         opts.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
-builder.Services.AddOpenApi();
+
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((doc, ctx, ct) =>
+    {
+        doc.Info = new()
+        {
+            Title       = "PRM Tool API",
+            Version     = "v1",
+            Description = "Project & Resource Management Tool — Milestone 2"
+        };
+        return Task.CompletedTask;
+    });
+});
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -43,8 +57,13 @@ var app = builder.Build();
 
 await PRM.Infrastructure.DependencyInjection.SeedDatabaseAsync(app.Services);
 
-if (app.Environment.IsDevelopment())
-    app.MapOpenApi();
+app.MapOpenApi();
+app.MapScalarApiReference(opts =>
+{
+    opts.Title         = "PRM Tool API";
+    opts.Theme         = ScalarTheme.Purple;
+    opts.DefaultHttpClient = new(ScalarTarget.CSharp, ScalarClient.HttpClient);
+});
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseHttpsRedirection();

@@ -31,7 +31,7 @@ public class SystemConfigurationScreen : BaseScreen
             Console.WriteLine();
             ConsoleHelper.DrawDivider();
             Console.WriteLine("1. Update LLM API Key");
-            Console.WriteLine("2. Change LLM Provider  (Gemini / Groq)");
+            Console.WriteLine("2. Change LLM Provider  (Gemini / Groq / Gemma)");
             Console.WriteLine("3. Update Scheduler Interval");
             Console.WriteLine("4. Update Max Weekly Hours");
             Console.WriteLine("5. Back");
@@ -79,7 +79,7 @@ public class SystemConfigurationScreen : BaseScreen
     {
         Console.WriteLine();
         Console.WriteLine($"  Current provider: {current}");
-        Console.WriteLine("  (1) Gemini   (2) Groq");
+        Console.WriteLine("  (1) Gemini   (2) Groq   (3) Gemma");
         Console.Write("  Select: ");
 
         var choice = Console.ReadLine()?.Trim();
@@ -87,12 +87,13 @@ public class SystemConfigurationScreen : BaseScreen
         {
             "1" => "Gemini",
             "2" => "Groq",
+            "3" => "Gemma",
             _   => string.Empty
         };
 
         if (string.IsNullOrWhiteSpace(provider))
         {
-            ConsoleHelper.WriteError("Invalid selection. Enter 1 for Gemini or 2 for Groq.");
+            ConsoleHelper.WriteError("Invalid selection. Enter 1 for Gemini, 2 for Groq, or 3 for Gemma.");
             Wait();
             return;
         }

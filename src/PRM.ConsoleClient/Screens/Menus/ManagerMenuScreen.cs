@@ -16,15 +16,15 @@ public class ManagerMenuScreen : BaseScreen
                 $"Welcome, {SessionManager.FullName}!",
                 $"{DateTime.Now:dd-MM-yyyy  HH:mm}");
 
-            Console.WriteLine("1. View My Team");
-            Console.WriteLine("2. Resource Dashboard");
-            Console.WriteLine("3. Allocate Resource");
-            Console.WriteLine("4. My Projects");
-            Console.WriteLine("5. Team Timesheets");
-            Console.WriteLine("6. AI Assistant");
-            Console.WriteLine("7. Logout");
+            Console.WriteLine("  1. View My Team");
+            Console.WriteLine("  2. Resource Dashboard");
+            Console.WriteLine("  3. Allocate Resource");
+            Console.WriteLine("  4. My Projects");
+            Console.WriteLine("  5. Team Timesheets");
+            Console.WriteLine("  6. AI Assistant");
+            Console.WriteLine("  7. Logout");
             Console.WriteLine();
-            Console.Write("Enter option: ");
+            Console.Write("  Enter option: ");
 
             var option = Console.ReadLine()?.Trim();
 
@@ -42,18 +42,18 @@ public class ManagerMenuScreen : BaseScreen
                 case "4":
                     await new MyProjectsScreen().ShowAsync();
                     break;
-                case "7":
-                    ApiClient.ClearAuthToken();
-                    SessionManager.Clear();
-                    return;
                 case "5":
                     await new TeamTimesheetsScreen().ShowAsync();
                     break;
                 case "6":
                     await new AIAssistantScreen().ShowAsync();
                     break;
+                case "7":
+                    ApiClient.ClearAuthToken();
+                    SessionManager.Clear();
+                    return;
                 default:
-                    ConsoleHelper.WriteError("Invalid option.");
+                    ConsoleHelper.WriteError("Invalid option. Enter 1–7.");
                     Wait();
                     break;
             }

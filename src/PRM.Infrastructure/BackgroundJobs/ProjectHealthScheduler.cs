@@ -9,7 +9,6 @@ public class ProjectHealthScheduler : BackgroundService
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<ProjectHealthScheduler> _logger;
-    private readonly TimeSpan _interval = TimeSpan.FromHours(24);
 
     public ProjectHealthScheduler(IServiceProvider serviceProvider, ILogger<ProjectHealthScheduler> logger)
     {
@@ -20,12 +19,15 @@ public class ProjectHealthScheduler : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("Project Health Scheduler started.");
-        await RunJobsAsync();
 
-        using var timer = new PeriodicTimer(_interval);
-        while (await timer.WaitForNextTickAsync(stoppingToken))
+        while (!stoppingToken.IsCancellationRequested)
         {
             await RunJobsAsync();
+
+            var intervalHours = await GetIntervalHoursAsync();
+            _logger.LogInformation("Next scheduler run in {Hours} hour(s).", intervalHours);
+
+            await Task.Delay(TimeSpan.FromHours(intervalHours), stoppingToken);
         }
     }
 
@@ -46,5 +48,12 @@ public class ProjectHealthScheduler : BackgroundService
         {
             _logger.LogError(ex, "Scheduler job failed at {Time}.", DateTime.UtcNow);
         }
+    }
+
+    private async Task<int> GetIntervalHoursAsync()
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var configService = scope.ServiceProvider.GetRequiredService<ISystemConfigService>();
+        return await configService.GetSchedulerIntervalHoursAsync();
     }
 }

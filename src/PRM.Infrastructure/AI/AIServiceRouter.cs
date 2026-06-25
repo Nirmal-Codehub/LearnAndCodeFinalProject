@@ -32,6 +32,13 @@ public class AIServiceRouter : IAIService
         return await service.GenerateRiskSummaryAsync(context);
     }
 
+    public async Task<TeamStaffingResult> StaffTeamAsync(
+        IEnumerable<RoleRequirement> roles, IEnumerable<CandidateContext> candidates)
+    {
+        var service = await ResolveAsync();
+        return await service.StaffTeamAsync(roles, candidates);
+    }
+
     private async Task<IAIService> ResolveAsync()
     {
         var provider = await _configService.GetLlmProviderAsync();
@@ -43,8 +50,11 @@ public class AIServiceRouter : IAIService
         if (string.IsNullOrWhiteSpace(provider))
             provider = _appConfig["AI:Provider"] ?? "Gemini";
 
-        return provider.Equals("Groq", StringComparison.OrdinalIgnoreCase)
-            ? new GroqAIService(_httpClientFactory, apiKey)
-            : new GeminiAIService(_httpClientFactory, apiKey);
+        return provider.ToLowerInvariant() switch
+        {
+            "groq"  => (IAIService)new GroqAIService(_httpClientFactory, apiKey),
+            "gemma" => new GemmaAIService(_httpClientFactory, apiKey),
+            _       => new GeminiAIService(_httpClientFactory, apiKey)
+        };
     }
 }

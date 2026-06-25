@@ -34,6 +34,23 @@ public class AIAssistantController : ControllerBase
         var summary = await _aiAssistantService.GetProjectRiskSummaryAsync(projectId);
         return Ok(new { summary });
     }
+
+    [HttpPost("staff-team")]
+    public async Task<IActionResult> StaffTeam([FromBody] StaffTeamRequest request)
+    {
+        if (request.Roles == null || !request.Roles.Any())
+            return BadRequest(new { error = "At least one role is required." });
+
+        var roles = request.Roles.Select(r =>
+            new RoleRequirement(r.RoleName, r.RequiredSkills.Select(s =>
+                new SkillRequirement(s.SkillName, s.MinProficiency))));
+
+        var result = await _aiAssistantService.StaffTeamAsync(roles);
+        return Ok(result);
+    }
 }
 
 public record MatchResourcesRequest(string Requirement);
+public record StaffTeamRequest(List<StaffTeamRoleRequest> Roles);
+public record StaffTeamRoleRequest(string RoleName, List<StaffTeamSkillRequest> RequiredSkills);
+public record StaffTeamSkillRequest(string SkillName, string MinProficiency);

@@ -8,10 +8,10 @@ public class CreateEmployeeScreen : BaseScreen
     public async Task ShowAsync()
     {
         ConsoleHelper.Clear();
-        ConsoleHelper.DrawHeader("CREATE EMPLOYEE PROFILE");
+        ConsoleHelper.DrawHeader("CREATE RESOURCE PROFILE");
 
-        Console.WriteLine("  Link an existing user account to an employee profile.");
-        Console.WriteLine("  The user must already exist (created via Manage Users).");
+        Console.WriteLine("  Link an existing user account to a resource profile.");
+        Console.WriteLine("  Any user (Admin, Manager, Employee) can be a resource.");
         Console.WriteLine();
 
         Console.Write("User ID or Username  : ");
@@ -24,7 +24,6 @@ public class CreateEmployeeScreen : BaseScreen
             return;
         }
 
-        // Look up the user first to confirm they exist
         var userResult = await ApiClient.GetAsync<UserSummaryModel>($"/api/users/{query}");
 
         if (!userResult.IsSuccess)
@@ -66,14 +65,14 @@ public class CreateEmployeeScreen : BaseScreen
 
         if (!result.IsSuccess)
         {
-            ConsoleHelper.WriteError(result.Error ?? "Failed to create employee profile.");
+            ConsoleHelper.WriteError(result.Error ?? "Failed to create resource profile.");
             Wait();
             return;
         }
 
         Console.WriteLine();
-        ConsoleHelper.WriteSuccess($"  Employee profile created for '{result.Data!.FullName}'.");
-        ConsoleHelper.WriteInfo($"  Employee ID: {result.Data.Id}   Department: {result.Data.Department}");
+        ConsoleHelper.WriteSuccess($"  Resource profile created for '{result.Data!.FullName}'.");
+        ConsoleHelper.WriteInfo($"  Resource ID: {result.Data.Id}   Department: {result.Data.Department}");
         Wait();
     }
 }

@@ -54,7 +54,7 @@ public class EmployeeService : IEmployeeService
         await _employeeRepository.SaveChangesAsync();
 
         return new EmployeeSummary(employee.Id, employee.FullName, employee.Department,
-            employee.Status.ToString(), null, null, 0);
+            employee.Status.ToString(), user.Role.ToString(), null, null, 0);
     }
 
     public async Task<IEnumerable<EmployeeSummary>> GetAllEmployeesAsync(
@@ -70,6 +70,7 @@ public class EmployeeService : IEmployeeService
                 e.FullName,
                 e.Department,
                 e.Status.ToString(),
+                e.User.Role.ToString(),
                 e.ManagerId,
                 e.Manager?.FullName,
                 utilisationMap.GetValueOrDefault(e.Id, 0)
@@ -88,6 +89,7 @@ public class EmployeeService : IEmployeeService
                 e.FullName,
                 e.Department,
                 e.Status.ToString(),
+                e.User.Role.ToString(),
                 e.ManagerId,
                 e.Manager?.FullName,
                 utilisationMap.GetValueOrDefault(e.Id, 0)
@@ -103,7 +105,7 @@ public class EmployeeService : IEmployeeService
         var util = activeAllocs.Where(a => a.EmployeeId == employee.Id).Sum(a => a.UtilisationPercent);
 
         return new EmployeeSummary(employee.Id, employee.FullName, employee.Department,
-            employee.Status.ToString(), employee.ManagerId, null, util);
+            employee.Status.ToString(), employee.User.Role.ToString(), employee.ManagerId, null, util);
     }
 
     private async Task<Dictionary<int, decimal>> BuildUtilisationMapAsync()
@@ -142,11 +144,12 @@ public class EmployeeService : IEmployeeService
             employee.FullName,
             employee.Department,
             employee.Status.ToString(),
+            employee.User.Role.ToString(),
             employee.ManagerId,
             employee.Manager?.FullName,
             skills,
             activeAllocations,
-            []  // Activity tags added in Phase 7 (timesheets)
+            []
         );
     }
 

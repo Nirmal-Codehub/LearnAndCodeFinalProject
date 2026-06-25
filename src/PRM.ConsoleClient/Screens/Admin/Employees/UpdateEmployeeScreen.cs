@@ -8,43 +8,43 @@ public class UpdateEmployeeScreen : BaseScreen
     public async Task ShowAsync()
     {
         ConsoleHelper.Clear();
-        ConsoleHelper.DrawHeader("UPDATE EMPLOYEE INFO");
+        ConsoleHelper.DrawHeader("UPDATE RESOURCE INFO");
 
         var listResult = await ApiClient.GetAsync<List<EmployeeSummaryModel>>("/api/employees");
         if (listResult.IsSuccess && listResult.Data!.Count > 0)
         {
             Console.WriteLine($"  {"ID",-6} {"Name",-24} {"Department",-16} {"Status"}");
             ConsoleHelper.DrawDivider();
-            foreach (var e in listResult.Data!)
-                Console.WriteLine($"  {e.Id,-6} {e.FullName,-24} {e.Department,-16} {e.Status}");
+            foreach (var r in listResult.Data!)
+                Console.WriteLine($"  {r.Id,-6} {r.FullName,-24} {r.Department,-16} {r.Status}");
             ConsoleHelper.DrawDivider();
             Console.WriteLine();
         }
 
-        Console.Write("Enter Employee ID : ");
+        Console.Write("Enter Resource ID : ");
         var input = Console.ReadLine()?.Trim();
 
-        if (!int.TryParse(input, out var employeeId))
+        if (!int.TryParse(input, out var resourceId))
         {
-            ConsoleHelper.WriteError("Invalid Employee ID. Please enter a number.");
+            ConsoleHelper.WriteError("Invalid Resource ID. Please enter a number.");
             Wait();
             return;
         }
 
-        var findResult = await ApiClient.GetAsync<EmployeeDetailModel>($"/api/employees/{employeeId}");
+        var findResult = await ApiClient.GetAsync<EmployeeDetailModel>($"/api/employees/{resourceId}");
 
         if (!findResult.IsSuccess)
         {
-            ConsoleHelper.WriteError(findResult.Error ?? "Employee not found.");
+            ConsoleHelper.WriteError(findResult.Error ?? "Resource not found.");
             Wait();
             return;
         }
 
-        var emp = findResult.Data!;
+        var res = findResult.Data!;
 
         Console.WriteLine();
-        Console.WriteLine($"  Current Full Name  : {emp.FullName}");
-        Console.WriteLine($"  Current Department : {emp.Department}");
+        Console.WriteLine($"  Current Full Name  : {res.FullName}");
+        Console.WriteLine($"  Current Department : {res.Department}");
         Console.WriteLine();
         Console.WriteLine("  Press Enter to keep current value.");
         Console.WriteLine();
@@ -68,21 +68,18 @@ public class UpdateEmployeeScreen : BaseScreen
 
         var body = new
         {
-            fullName = string.IsNullOrWhiteSpace(newName) ? emp.FullName : newName,
-            department = string.IsNullOrWhiteSpace(newDept) ? emp.Department : newDept
+            fullName   = string.IsNullOrWhiteSpace(newName) ? res.FullName : newName,
+            department = string.IsNullOrWhiteSpace(newDept) ? res.Department : newDept
         };
 
-        var result = await ApiClient.PutAsync<object>($"/api/employees/{employeeId}", body);
-
-        if (!result.IsSuccess)
-        {
-            ConsoleHelper.WriteError(result.Error ?? "Failed to update employee.");
-            Wait();
-            return;
-        }
+        var result = await ApiClient.PutAsync<object>($"/api/employees/{resourceId}", body);
 
         Console.WriteLine();
-        ConsoleHelper.WriteSuccess("  Employee information updated successfully.");
+        if (result.IsSuccess)
+            ConsoleHelper.WriteSuccess("  Resource information updated successfully.");
+        else
+            ConsoleHelper.WriteError(result.Error ?? "Failed to update resource.");
+
         Wait();
     }
 }

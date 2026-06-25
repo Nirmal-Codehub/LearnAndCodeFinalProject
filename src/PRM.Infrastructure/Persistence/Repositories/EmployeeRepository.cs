@@ -11,7 +11,7 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     public EmployeeRepository(AppDbContext context) : base(context) { }
 
     public async Task<Employee?> GetByUserIdAsync(int userId) =>
-        await _dbSet.FirstOrDefaultAsync(e => e.UserId == userId);
+        await _dbSet.Include(e => e.User).FirstOrDefaultAsync(e => e.UserId == userId);
 
     public async Task<Employee?> GetWithDetailsAsync(int id) =>
         await _dbSet

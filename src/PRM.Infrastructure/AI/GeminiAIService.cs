@@ -34,6 +34,10 @@ public class GeminiAIService : IAIService
         return await CallGeminiAsync(prompt);
     }
 
+    public Task<TeamStaffingResult> StaffTeamAsync(
+        IEnumerable<RoleRequirement> roles, IEnumerable<CandidateContext> candidates) =>
+        throw new PRM.Domain.Exceptions.BusinessRuleException("Team staffing is only supported with the Gemma provider. Switch provider in System Configuration.");
+
     private async Task<string> CallGeminiAsync(string prompt)
     {
         if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey == "YOUR_GEMINI_API_KEY_HERE")

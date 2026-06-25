@@ -32,8 +32,8 @@ public class AIAssistantService : IAIAssistantService
 
     public async Task<IEnumerable<SkillMatchResult>> FindBestResourcesAsync(string requirement, int managerUserId)
     {
-        // Only search within the manager's own team
-        var employees = await _employeeRepository.GetByManagerIdAsync(managerUserId);
+        // Search all active employees org-wide for skill matching
+        var employees = await _employeeRepository.GetAllWithSkillsAsync();
         var activeAllocs = await _allocationRepository.GetAllActiveAsync();
 
         var utilisationMap = activeAllocs
@@ -47,7 +47,7 @@ public class AIAssistantService : IAIAssistantService
             .ToList();
 
         if (!available.Any())
-            throw new BusinessRuleException("No employees with available capacity found in your team.");
+            throw new BusinessRuleException("No employees with available capacity found in the organisation.");
 
         var since = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-28));
         var employeeIds = available.Select(e => e.Id).ToList();
@@ -127,6 +127,53 @@ public class AIAssistantService : IAIAssistantService
         var context = new ProjectRiskContext(project.Name, milestones, resourceEfforts);
 
         return await _aiService.GenerateRiskSummaryAsync(context);
+    }
+
+    public async Task<TeamStaffingResult> StaffTeamAsync(IEnumerable<RoleRequirement> roles)
+    {
+        var employees = await _employeeRepository.GetAllWithSkillsAsync();
+        var activeAllocs = await _allocationRepository.GetAllActiveAsync();
+
+        var utilisationMap = activeAllocs
+            .GroupBy(a => a.EmployeeId)
+            .ToDictionary(g => g.Key, g => g.Sum(a => a.UtilisationPercent));
+
+        var maxWeeklyHours = await GetMaxWeeklyHoursAsync();
+
+        var available = employees
+            .Where(e => utilisationMap.GetValueOrDefault(e.Id, 0) < 100)
+            .ToList();
+
+        var since = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-28));
+        var employeeIds = available.Select(e => e.Id).ToList();
+        var recentTimesheets = await _timesheetRepository.GetRecentWithTagsAsync(employeeIds, since);
+
+        var tagsByEmployee = recentTimesheets
+            .GroupBy(t => t.EmployeeId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.SelectMany(t => t.Entries)
+                      .SelectMany(e => e.ActivityTags)
+                      .Select(tag => tag.TagName)
+                      .Distinct()
+                      .ToList()
+            );
+
+        var candidates = available.Select(e =>
+        {
+            var freePercent = 100 - utilisationMap.GetValueOrDefault(e.Id, 0);
+            var freeHours = (int)Math.Round(freePercent / 100.0 * maxWeeklyHours);
+            return new CandidateContext(
+                e.Id,
+                e.FullName,
+                e.Skills.Select(s => $"{s.Skill.Name} ({s.ProficiencyLevel})"),
+                freePercent,
+                freeHours,
+                tagsByEmployee.GetValueOrDefault(e.Id, [])
+            );
+        }).ToList();
+
+        return await _aiService.StaffTeamAsync(roles, candidates);
     }
 
     private async Task<int> GetMaxWeeklyHoursAsync() =>

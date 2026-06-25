@@ -5,15 +5,13 @@ namespace PRM.ConsoleClient.Screens.Auth;
 
 public class LoginScreen : BaseScreen
 {
-    // Returns true if the user chose to Exit the application
     public async Task<bool> ShowAsync()
     {
         while (true)
         {
             ConsoleHelper.Clear();
             ConsoleHelper.DrawHeader(
-                "PROJECT & RESOURCE MANAGEMENT TOOL",
-                "Learn & Code - Final Project");
+                "PROJECT & RESOURCE MANAGEMENT TOOL");
 
             Console.WriteLine("1. Login");
             Console.WriteLine("2. Exit");

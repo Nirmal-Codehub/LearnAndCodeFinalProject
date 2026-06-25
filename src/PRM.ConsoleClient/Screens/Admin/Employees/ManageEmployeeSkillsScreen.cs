@@ -8,16 +8,16 @@ public class ManageEmployeeSkillsScreen : BaseScreen
     public async Task ShowAsync()
     {
         ConsoleHelper.Clear();
-        ConsoleHelper.DrawHeader("MANAGE EMPLOYEE SKILLS");
+        ConsoleHelper.DrawHeader("MANAGE RESOURCE SKILLS");
 
         await ShowEmployeeListAsync();
 
-        Console.Write("Enter Employee ID : ");
+        Console.Write("Enter Resource ID :");
         var input = Console.ReadLine()?.Trim();
 
         if (!int.TryParse(input, out var employeeId))
         {
-            ConsoleHelper.WriteError("Invalid Employee ID. Please enter a number.");
+            ConsoleHelper.WriteError("Invalid Resource ID. Please enter a number.");
             Wait();
             return;
         }
@@ -37,8 +37,8 @@ public class ManageEmployeeSkillsScreen : BaseScreen
         while (true)
         {
             ConsoleHelper.Clear();
-            ConsoleHelper.DrawHeader("MANAGE EMPLOYEE SKILLS");
-            Console.WriteLine($"  Employee: {emp.FullName}  |  ID: {employeeId}");
+            ConsoleHelper.DrawHeader("MANAGE RESOURCE SKILLS");
+            Console.WriteLine($"  Resource:{emp.FullName}  |  ID: {employeeId}");
             Console.WriteLine();
 
             // Load fresh skills each loop
@@ -207,8 +207,8 @@ public class ManageEmployeeSkillsScreen : BaseScreen
 
         Console.WriteLine($"  {"ID",-6} {"Name",-24} {"Department",-16} {"Status"}");
         ConsoleHelper.DrawDivider();
-        foreach (var e in result.Data!)
-            Console.WriteLine($"  {e.Id,-6} {e.FullName,-24} {e.Department,-16} {e.Status}");
+        foreach (var r in result.Data!)
+            Console.WriteLine($"  {r.Id,-6} {r.FullName,-24} {r.Department,-16} {r.Status}");
         ConsoleHelper.DrawDivider();
         Console.WriteLine();
     }

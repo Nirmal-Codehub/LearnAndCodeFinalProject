@@ -25,6 +25,7 @@ public record EmployeeSummary(
     string FullName,
     string Department,
     string Status,
+    string Role,
     int? ManagerId,
     string? ManagerName,
     decimal UtilisationPercent
@@ -35,6 +36,7 @@ public record EmployeeDetail(
     string FullName,
     string Department,
     string Status,
+    string Role,
     int? ManagerId,
     string? ManagerName,
     IEnumerable<SkillInfo> Skills,

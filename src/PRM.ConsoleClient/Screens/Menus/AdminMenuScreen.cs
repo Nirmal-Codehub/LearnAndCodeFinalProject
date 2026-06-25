@@ -17,14 +17,14 @@ public class AdminMenuScreen : BaseScreen
                 "ADMIN PANEL",
                 $"Welcome, {SessionManager.FullName}  |  {DateTime.Now:dd-MM-yyyy  HH:mm}");
 
-            Console.WriteLine("1. Manage Employees");
-            Console.WriteLine("2. Manage Projects");
-            Console.WriteLine("3. Manage Allocations");
-            Console.WriteLine("4. Manage Users");
-            Console.WriteLine("5. System Configuration");
-            Console.WriteLine("6. Logout");
+            Console.WriteLine("  1. Manage Resources");
+            Console.WriteLine("  2. Manage Projects");
+            Console.WriteLine("  3. Manage Allocations");
+            Console.WriteLine("  4. Manage Users");
+            Console.WriteLine("  5. System Configuration");
+            Console.WriteLine("  6. Logout");
             Console.WriteLine();
-            Console.Write("Enter option: ");
+            Console.Write("  Enter option: ");
 
             var option = Console.ReadLine()?.Trim();
 
@@ -36,21 +36,21 @@ public class AdminMenuScreen : BaseScreen
                 case "2":
                     await new ManageProjectsScreen().ShowAsync();
                     break;
+                case "3":
+                    await new ManageAllocationsScreen().ShowAsync();
+                    break;
                 case "4":
                     await new ManageUsersScreen().ShowAsync();
+                    break;
+                case "5":
+                    await new SystemConfigurationScreen().ShowAsync();
                     break;
                 case "6":
                     ApiClient.ClearAuthToken();
                     SessionManager.Clear();
                     return;
-                case "3":
-                    await new ManageAllocationsScreen().ShowAsync();
-                    break;
-                case "5":
-                    await new SystemConfigurationScreen().ShowAsync();
-                    break;
                 default:
-                    ConsoleHelper.WriteError("Invalid option.");
+                    ConsoleHelper.WriteError("Invalid option. Enter 1–6.");
                     Wait();
                     break;
             }
