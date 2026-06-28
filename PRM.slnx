@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PRM.API/PRM.API.csproj" />
+    <Project Path="src/PRM.Application/PRM.Application.csproj" />
+    <Project Path="src/PRM.ConsoleClient/PRM.ConsoleClient.csproj" />
+    <Project Path="src/PRM.Domain/PRM.Domain.csproj" />
+    <Project Path="src/PRM.Infrastructure/PRM.Infrastructure.csproj" />
+  </Folder>
+</Solution>
